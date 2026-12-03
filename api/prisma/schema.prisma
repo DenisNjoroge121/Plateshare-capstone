@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  VENDOR
+  CLAIMANT
+}
+
+enum ReservationStatus {
+  RESERVED
+  PICKED_UP
+  EXPIRED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  role         Role          @default(CLAIMANT)
+  batches      FoodBatch[]
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+}
+
+model FoodBatch {
+  id                String        @id @default(uuid())
+  title             String
+  description       String
+  quantityTotal     Int
+  quantityAvailable Int
+  weightKgPerUnit   Float         @default(0.5)
+  expiresAt         DateTime
+  vendorId          String
+  vendor            User          @relation(fields: [vendorId], references: [id])
+  reservations      Reservation[]
+  createdAt         DateTime      @default(now())
+}
+
+model Reservation {
+  id         String            @id @default(uuid())
+  batchId    String
+  batch      FoodBatch         @relation(fields: [batchId], references: [id])
+  claimantId String
+  claimant   User              @relation(fields: [claimantId], references: [id])
+  quantity   Int
+  status     ReservationStatus @default(RESERVED)
+  holdUntil  DateTime
+  createdAt  DateTime          @default(now())
+}
